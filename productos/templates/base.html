@@ -1,0 +1,167 @@
+<!-- productos/templates/base.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestión de Productos{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS desde CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Bloque para CSS adicional en templates hijos -->
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <!-- Logo/Brand -->
+            <a class="navbar-brand" href="{% url 'productos:lista_productos' %}">
+                <i class="bi bi-shop"></i> Tienda Online
+            </a>
+            
+            <!-- Toggle button para móviles -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Menú de navegación -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- Link a productos -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'lista_productos' %}active{% endif %}" 
+                           href="{% url 'productos:lista_productos' %}">
+                            <i class="bi bi-list-ul"></i> Productos
+                        </a>
+                    </li>
+                    
+                    <!-- Link a crear producto (solo si tiene permiso) -->
+                    {% if perms.productos.add_producto %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'crear_producto' %}active{% endif %}" 
+                           href="{% url 'productos:crear_producto' %}">
+                            <i class="bi bi-plus-circle"></i> Nuevo Producto
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <!-- Menú de usuario -->
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <!-- Usuario autenticado: mostrar dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" 
+                               role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="/admin/">
+                                        <i class="bi bi-gear"></i> Panel Admin
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <!-- CAMBIAR ESTA LÍNEA -->
+                                    <a class="dropdown-item" href="{% url 'productos:logout' %}">
+                                        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <!-- Usuario no autenticado: mostrar link de login -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/login/?next={{ request.path }}">
+                                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- ==================== MENSAJES ==================== -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-dark text-white mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Columna 1: Información de la tienda -->
+                <div class="col-md-4">
+                    <h5><i class="bi bi-shop"></i> Tienda Online</h5>
+                    <p class="text-muted">
+                        Sistema de gestión de productos desarrollado con Django y Bootstrap.
+                    </p>
+                </div>
+                
+                <!-- Columna 2: Enlaces -->
+                <div class="col-md-4">
+                    <h5>Enlaces</h5>
+                    <ul class="list-unstyled">
+                        <li>
+                            <a href="{% url 'productos:lista_productos' %}" 
+                               class="text-white-50 text-decoration-none">
+                                Productos
+                            </a>
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li>
+                            <a href="/admin/" class="text-white-50 text-decoration-none">
+                                Panel Administrativo
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <!-- Columna 3: Información adicional -->
+                <div class="col-md-4">
+                    <h5>Información</h5>
+                    <p class="text-muted">
+                        <i class="bi bi-calendar"></i> {% now "Y" %}<br>
+                        <i class="bi bi-code-slash"></i> Django + Bootstrap<br>
+                        <i class="bi bi-mortarboard"></i> Talento Digital - Módulo 6
+                    </p>
+                </div>
+            </div>
+            
+            <hr class="border-secondary">
+            
+            <!-- Copyright -->
+            <div class="text-center text-muted">
+                <small>&copy; {% now "Y" %} Tienda Online. Todos los derechos reservados.</small>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS Bundle (incluye Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Bloque para JavaScript adicional -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

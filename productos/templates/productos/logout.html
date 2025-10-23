@@ -1,0 +1,49 @@
+<!-- productos/templates/productos/logout.html -->
+{% extends 'base.html' %}
+
+{% block title %}Cerrar Sesión - Tienda Online{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+                    </h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-person-circle display-1 text-warning"></i>
+                    </div>
+                    
+                    <h4 class="mb-3">¿Estás seguro que deseas cerrar sesión?</h4>
+                    
+                    <p class="text-muted">
+                        Estás a punto de cerrar la sesión del usuario: 
+                        <strong>{{ user.username }}</strong>
+                    </p>
+                    
+                    <hr>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="{% url 'productos:lista_productos' %}" 
+                               class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                            
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-box-arrow-right"></i> Sí, Cerrar Sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
